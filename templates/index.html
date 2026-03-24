@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Iris Predictor</title>
+    <style>
+        input { margin: 5px; width: 100px; }
+        .container { display: flex; flex-direction: column; width: 200px; }
+    </style>
+</head>
+<body>
+    <h2>Iris Model Predictor</h2>
+    <div class="container">
+        <input type="number" id="v1" placeholder="Sepal Length" step="0.1">
+        <input type="number" id="v2" placeholder="Sepal Width" step="0.1">
+        <input type="number" id="v3" placeholder="Petal Length" step="0.1">
+        <input type="number" id="v4" placeholder="Petal Width" step="0.1">
+        
+        <button onclick="sendData()">Predict</button>
+    </div>
+    
+    <p id="result"></p>
+
+    <script>
+        async function sendData() {
+            const v1 = document.getElementById('v1').value;
+            const v2 = document.getElementById('v2').value;
+            const v3 = document.getElementById('v3').value;
+            const v4 = document.getElementById('v4').value;
+
+            const input_values = [
+                parseFloat(v1), 
+                parseFloat(v2), 
+                parseFloat(v3), 
+                parseFloat(v4)
+            ];
+
+            if (input_values.some(isNaN)) {
+                alert("tPlease enter valid numbers for all fields.");
+                return;
+            }
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ values: input_values })
+            });
+
+            const result = await response.json();
+            if(result.prediction === 0) {
+                result.prediction = "Setosa";
+            } else if(result.prediction === 1) {
+                result.prediction = "Versicolor";
+            } else if(result.prediction === 2) {
+                result.prediction = "Virginica";
+            }
+            document.getElementById('result').innerText = "Prediction: " + result.prediction;
+        }
+    </script>
+</body>
+</html>
